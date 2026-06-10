@@ -1,0 +1,60 @@
+# funasr-enhanced — Python Dependencies
+# Pinned for reproducibility. Update with: pip-compile requirements.in
+
+# ─── Core Framework ──────────────────────────────────────────
+funasr>=1.1.4                      # FunASR upstream (Paraformer, SenseVoice)
+modelscope>=1.15.0                  # ModelScope model hub
+
+# ─── ASR Models ──────────────────────────────────────────────
+transformers>=4.40.0                # Whisper, SeamlessM4T via HuggingFace
+accelerate>=0.30.0                  # GPU acceleration for transformers
+torch>=2.2.0                        # PyTorch (CUDA wheels separate)
+torchaudio>=2.2.0                   # Audio processing with PyTorch
+openai-whisper>=20231117            # Optional: original OpenAI Whisper package
+
+# ─── Speaker Diarization ─────────────────────────────────────
+pyannote.audio>=3.1.1               # Speaker diarization pipeline
+pyannote.metrics>=3.2.1             # DER computation
+
+# ─── Punctuation Restoration ─────────────────────────────────
+deepmultilingualpunctuation>=1.0.1  # oliverguhr fullstop model
+
+# ─── Embeddings & Vector Search ──────────────────────────────
+sentence-transformers>=3.0.0        # BGE embeddings via sentence-transformers
+faiss-cpu>=1.8.0                    # FAISS vector index (CPU; use faiss-gpu for GPU)
+# faiss-gpu>=1.7.2                  # Uncomment for GPU FAISS
+
+# ─── Audio I/O ───────────────────────────────────────────────
+soundfile>=0.12.1                   # Audio file reading (WAV, FLAC, OGG)
+sounddevice>=0.4.6                  # Real-time microphone capture
+librosa>=0.10.0                     # Audio analysis and resampling
+ffmpeg-python>=0.2.0                # FFmpeg bindings for format conversion
+
+# ─── LLM API Clients ─────────────────────────────────────────
+anthropic>=0.28.0                   # Anthropic Claude API (primary LLM)
+openai>=1.30.0                      # OpenAI GPT-4o (fallback LLM)
+aiohttp>=3.9.0                      # HTTP client for Ollama
+
+# ─── Web & API Server ────────────────────────────────────────
+fastapi>=0.111.0                    # REST API server
+uvicorn[standard]>=0.30.0           # ASGI server for FastAPI
+websockets>=12.0                    # WebSocket for streaming ASR
+
+# ─── Database & Memory ───────────────────────────────────────
+# sqlite3 is part of Python stdlib — no extra package needed
+
+# ─── Configuration ───────────────────────────────────────────
+pyyaml>=6.0.1                       # YAML config parsing
+python-dotenv>=1.0.0                # .env file loading
+
+# ─── Knowledge Updater ───────────────────────────────────────
+# requests and urllib.request are stdlib — no extra package needed
+
+# ─── Testing ─────────────────────────────────────────────────
+pytest>=8.2.0
+pytest-asyncio>=0.23.0
+
+# ─── Utilities ───────────────────────────────────────────────
+numpy>=1.26.0
+tqdm>=4.66.0                        # Progress bars for benchmark
+rich>=13.7.0                        # Terminal output formatting

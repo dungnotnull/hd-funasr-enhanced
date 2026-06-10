@@ -1,0 +1,116 @@
+# funasr-enhanced Agent Configuration
+# Runtime config — override with environment variables or CLI flags
+
+agent:
+  name: funasr-enhanced
+  version: "1.0.0"
+  upstream_version: "funasr-v1.1.4"
+  log_level: INFO
+  session_output_dir: ./output
+
+# ASR Engine settings
+asr:
+  default_model: paraformer   # paraformer | whisper | whisper-turbo | seamless
+  device: cuda                 # cuda | cpu | auto
+  batch_size: 1
+  compute_type: float16        # float16 | int8 (quantized, faster on CPU)
+
+  # Paraformer settings (FunASR)
+  paraformer:
+    model_id: "iic/speech_paraformer-large-vad-punc_asr_nat-zh-cn-16k-common-vocab8404-pytorch"
+    use_itn: true              # Inverse text normalization (numbers, dates)
+    batch_size_s: 300          # Batch processing seconds
+
+  # Whisper settings
+  whisper:
+    model_id: "openai/whisper-large-v3"
+    chunk_length_s: 30
+    stride_length_s: [6, 0]
+    return_timestamps: true
+
+  # Quality gates
+  quality_gates:
+    target_wer_librispeech: 0.05   # 5% WER on LibriSpeech test-clean
+    target_wer_aishell: 0.08       # 8% WER on AISHELL-2
+
+# Streaming ASR settings
+streaming:
+  chunk_ms: 640                # Audio chunk size in milliseconds
+  sample_rate: 16000           # Hz
+  look_ahead_chunks: 2         # Look-ahead buffer chunks
+  silence_threshold: 0.01      # RMS threshold for silence detection
+  max_silence_frames: 3        # Number of silence frames before finalizing
+  target_latency_ms: 300       # P95 latency target
+
+# Speaker Diarization settings
+diarization:
+  enabled: true
+  min_speakers: 1
+  max_speakers: 20
+  device: cuda
+  # pyannote requires HF_TOKEN — set via environment variable
+  target_der: 0.10             # DER target: 10% on AMI Mix-Headset
+
+# Transcript Processing settings
+processing:
+  punctuation_enabled: true
+  llm_correction_enabled: true
+  max_token_change_rate: 0.15  # Reject LLM correction if >15% tokens changed
+  export_formats: [srt, json]  # Default export formats
+
+  # LLM correction settings
+  llm_correction:
+    max_input_tokens: 6000
+    max_output_tokens: 2000
+    temperature: 0.1
+
+# Memory settings
+memory:
+  db_path: ./data/funasr_memory.db
+  embedding_dim: 1024           # BGE-large-en embedding dimension
+  max_sessions_stored: 1000
+
+# LLM API settings
+llm:
+  provider: claude              # claude | openai | ollama
+  claude_model: claude-opus-4-8
+  openai_model: gpt-4o
+  ollama_model: llama3
+  max_retries: 3
+  retry_base_delay: 1.0         # seconds
+
+# HuggingFace settings
+huggingface:
+  cache_dir: ./models
+  device: auto                  # auto | cuda | cpu
+  # HF_TOKEN must be set as environment variable for gated models
+
+# Knowledge Updater settings
+knowledge_updater:
+  schedule: "0 2 * * *"         # Daily at 02:00 UTC (cron syntax)
+  arxiv_categories: [cs.CL, cs.SD, eess.AS]
+  max_papers_per_run: 20
+  lookback_days: 2
+  relevance_threshold: 0.1      # Minimum relevance score to include
+  brain_path: ./SECOND-KNOWLEDGE-BRAIN.md
+  state_path: ./data/crawler_state.json
+
+# Docker / Deployment settings
+deployment:
+  api_host: 0.0.0.0
+  api_port: 8766
+  websocket_port: 8767
+  workers: 1
+  gpu_memory_fraction: 0.8      # Fraction of GPU memory to use
+
+# Supported domains for LLM correction
+domains:
+  medical:
+    glossary_path: ./config/glossaries/medical.json
+    description: Medical dictation — symptom names, drug names, procedures
+  legal:
+    glossary_path: ./config/glossaries/legal.json
+    description: Legal transcription — case law, legal terminology
+  technical:
+    glossary_path: ./config/glossaries/technical.json
+    description: Technical meetings — engineering jargon, product names

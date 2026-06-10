@@ -1,0 +1,100 @@
+# funasr-enhanced — Git Ignore Patterns
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.hypothesis/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Output directories
+output/
+data/
+logs/
+
+# Model cache
+models/
+*.safetensors
+*.bin
+*.ckpt
+*.pt
+*.pth
+
+# Database
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# FunASR specific
+.funasr_cache/
+modelscope_cache/
+
+# Knowledge updater state
+data/crawler_state.json
+
+# Temporary files
+*.tmp
+*.temp
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg
+
+# Docker
+.dockerignore

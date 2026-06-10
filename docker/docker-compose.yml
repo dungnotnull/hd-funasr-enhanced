@@ -1,0 +1,103 @@
+version: "3.9"
+
+services:
+  # ─── Main ASR Agent ──────────────────────────────────────
+  funasr-agent:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: funasr-enhanced:latest
+    container_name: funasr-agent
+    restart: unless-stopped
+    ports:
+      - "8766:8766"   # REST API
+      - "8767:8767"   # WebSocket streaming
+    volumes:
+      - ../output:/app/output           # Transcript output
+      - ../models:/app/models           # HuggingFace model cache
+      - ../data:/app/data               # SQLite DB + crawler state
+      - ../config:/app/config:ro        # Config files (read-only)
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama:11434}
+      - HF_TOKEN=${HF_TOKEN}
+      - HF_CACHE_DIR=/app/models
+      - ASR_DEVICE=cuda
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    command: python agent/main.py serve --host 0.0.0.0 --port 8766
+    depends_on:
+      - ollama
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8766/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ─── Knowledge Updater (Daily Cron) ──────────────────────
+  knowledge-cron:
+    image: funasr-enhanced:latest
+    container_name: funasr-knowledge-cron
+    restart: unless-stopped
+    volumes:
+      - ../SECOND-KNOWLEDGE-BRAIN.md:/app/SECOND-KNOWLEDGE-BRAIN.md
+      - ../data:/app/data
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    # Run daily at 02:00 UTC using supercronic
+    command: >
+      sh -c "echo '0 2 * * * python /app/tools/knowledge_updater.py 20 2' | supercronic -"
+    depends_on:
+      - funasr-agent
+
+  # ─── Ollama (Local LLM Fallback) ─────────────────────────
+  ollama:
+    image: ollama/ollama:latest
+    container_name: funasr-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ─── Ollama Model Puller (runs once) ─────────────────────
+  ollama-init:
+    image: ollama/ollama:latest
+    container_name: funasr-ollama-init
+    restart: "no"
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    entrypoint: >
+      sh -c "sleep 10 && ollama pull llama3 && echo 'llama3 ready'"
+    depends_on:
+      - ollama
+
+volumes:
+  ollama-data:
+    driver: local
+
+networks:
+  default:
+    name: funasr-network
